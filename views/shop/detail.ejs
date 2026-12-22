@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+
+<div class="detail-container">
+  <a href="/" class="back-link" style="display: inline-block; margin-bottom: 20px;">
+    ← กลับไปหน้าร้าน
+  </a>
+
+  <div class="detail-card">
+    <div class="detail-img-wrap">
+      <img 
+        src="<%= product.imageUrl || 'https://placehold.co/600x600?text=No+Image' %>" 
+        onerror="this.src='https://placehold.co/600x600?text=No+Image'"
+        alt="<%= product.name %>"
+      >
+    </div>
+
+    <div class="detail-info">
+      <span class="cat-badge"><%= product.category || 'ทั่วไป' %></span>
+      <h1 class="detail-title"><%= product.name %></h1>
+      <div class="detail-price">฿<%= Number(product.price).toLocaleString() %></div>
+
+      <div class="detail-stock">
+        สถานะสินค้า: 
+        <% if (product.stock > 0) { %>
+          <span class="stock-badge">มีสินค้าพร้อมส่ง (<%= product.stock %> ชิ้น)</span>
+        <% } else { %>
+          <span class="stock-badge low-stock">สินค้าหมด</span>
+        <% } %>
+      </div>
+
+      <p class="detail-desc"><%= product.description || 'ไม่มีรายละเอียดเพิ่มเติม' %></p>
+
+      <% if (product.stock > 0) { %>
+        <form action="/cart/add/<%= product._id %>" method="post" class="detail-actions">
+          <button type="submit" class="btn-add-cart-lg">+ เพิ่มลงตะกร้า / สั่งซื้อ</button>
+        </form>
+      <% } else { %>
+        <button type="button" class="btn-disabled" disabled>สินค้าหมดชั่วคราว</button>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

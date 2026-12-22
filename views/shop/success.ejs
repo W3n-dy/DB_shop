@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+
+<div class="success-wrapper">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <h1 class="success-title">สั่งซื้อสินค้าสำเร็จ</h1>
+    <p class="success-subtitle">ขอบคุณที่ใช้บริการ ระบบได้รับคำสั่งซื้อของคุณเรียบร้อยแล้ว</p>
+
+    <div class="receipt-box">
+      <div class="receipt-row">
+        <span class="receipt-label">เลขคำสั่งซื้อ</span>
+        <code class="order-code">#<%= order.id || order._id %></code>
+      </div>
+
+      <% if (order.customerName) { %>
+        <div class="receipt-row">
+          <span class="receipt-label">ชื่อผู้รับ</span>
+          <span class="receipt-value"><%= order.customerName %></span>
+        </div>
+      <% } %>
+
+      <% if (order.phone) { %>
+        <div class="receipt-row">
+          <span class="receipt-label">เบอร์โทรศัพท์</span>
+          <span class="receipt-value"><%= order.phone %></span>
+        </div>
+      <% } %>
+
+      <% if (order.items && order.items.length > 0) { %>
+        <div class="receipt-items">
+          <div class="receipt-label" style="margin-bottom: 8px;">รายการสินค้า</div>
+          <% order.items.forEach(item => { %>
+            <div class="receipt-item-row">
+              <span><%= item.name %> × <%= item.quantity %></span>
+              <span>฿<%= (item.price * item.quantity).toLocaleString('th-TH') %></span>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <div class="receipt-total-row">
+        <span>ยอดชำระรวมทั้งสิ้น</span>
+        <span class="receipt-total">฿<%= Number(order.total || 0).toLocaleString('th-TH') %></span>
+      </div>
+    </div>
+
+    <p class="success-note">* ระบบจำลองการสั่งซื้อ (ยังไม่มีการตัดชำระเงินจริง)</p>
+
+    <div class="success-actions">
+      <a href="/" class="btn-admin-primary" style="width: 100%; padding: 12px;">กลับไปหน้าร้าน</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

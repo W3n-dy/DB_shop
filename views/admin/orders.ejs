@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<div class="admin-container">
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-title">รายการคำสั่งซื้อ (Orders)</h1>
+      <p class="admin-subtitle">คำสั่งซื้อทั้งหมดในระบบ (<%= orders.length %> รายการ)</p>
+    </div>
+    <div class="admin-actions">
+      <a href="/admin" class="btn-admin-secondary">← กลับหน้าจัดการสินค้า</a>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>รหัสสั่งซื้อ / วันที่</th>
+            <th>ข้อมูลลูกค้า</th>
+            <th>รายการสินค้า</th>
+            <th class="text-right">ยอดสุทธิ</th>
+            <th class="text-center">สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (orders.length === 0) { %>
+            <tr>
+              <td colspan="5" class="empty-table">ยังไม่มีรายการคำสั่งซื้อ</td>
+            </tr>
+          <% } %>
+
+          <% orders.forEach(order => { %>
+            <tr>
+              <td>
+                <div class="order-id">#<%= order._id.toString().slice(-6).toUpperCase() %></div>
+                <div class="order-date">
+                  <%= order.createdAt ? new Date(order.createdAt).toLocaleDateString('th-TH') : '-' %>
+                </div>
+              </td>
+              <td>
+                <div class="admin-product-name"><%= order.customerName %></div>
+                <div class="order-sub"><%= order.phone %></div>
+                <div class="order-sub"><%= order.address %></div>
+              </td>
+              <td>
+                <ul class="order-items-list">
+                  <% (order.items || []).forEach(item => { %>
+                    <li><%= item.name %> <span>x<%= item.qty %></span></li>
+                  <% }) %>
+                </ul>
+              </td>
+              <td class="text-right price-cell">
+                ฿<%= Number(order.totalAmount || order.total || 0).toLocaleString() %>
+              </td>
+              <td class="text-center">
+                <span class="stock-badge"><%= order.status || 'รอดำเนินการ' %></span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

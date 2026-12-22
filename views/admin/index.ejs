@@ -1,0 +1,97 @@
+<%- include('../partials/header') %>
+
+<div class="admin-container">
+  <!-- ส่วนหัวหน้าแอดมินและปุ่มคำสั่งหลัก -->
+  <div class="admin-header">
+    <div>
+      <h1 class="admin-title">จัดการสินค้า (Admin)</h1>
+      <p class="admin-subtitle">รายการสินค้าทั้งหมดในระบบ (<%= products.length %> รายการ)</p>
+    </div>
+
+    <div class="admin-actions">
+      <a href="/admin/products/new" class="btn-admin-primary">+ เพิ่มสินค้า</a>
+      <a href="/admin/orders" class="btn-admin-secondary">ดูคำสั่งซื้อ</a>
+      <form method="post" action="/admin/logout" style="margin: 0;">
+        <button type="submit" class="btn-admin-logout">Logout</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- แถบค้นหาสินค้า -->
+  <form method="get" action="/admin" class="admin-search-bar">
+    <input 
+      type="text" 
+      name="q" 
+      value="<%= typeof q !== 'undefined' ? q : '' %>" 
+      placeholder="ค้นหาชื่อสินค้า หรือหมวดหมู่..." 
+      aria-label="ค้นหาสินค้า"
+    >
+    <button type="submit" class="btn-admin-search">ค้นหา</button>
+  </form>
+
+  <!-- ตารางรายการสินค้า -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>สินค้า</th>
+            <th>หมวดหมู่</th>
+            <th class="text-right">ราคา (บาท)</th>
+            <th class="text-center">สต็อก</th>
+            <th class="text-center">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (products.length === 0) { %>
+            <tr>
+              <td colspan="5" class="empty-table">ไม่พบข้อมูลสินค้า</td>
+            </tr>
+          <% } %>
+
+          <% products.forEach(p => { %>
+            <tr>
+              <td>
+                <div class="admin-product-cell">
+                  <img 
+                    src="<%= p.imageUrl || 'https://placehold.co/80x80?text=No+Img' %>" 
+                    onerror="this.src='https://placehold.co/80x80?text=No+Img'"
+                    alt="<%= p.name %>" 
+                    class="admin-thumb"
+                  >
+                  <span class="admin-product-name"><%= p.name %></span>
+                </div>
+              </td>
+              <td>
+                <span class="cat-badge"><%= p.category || 'ทั่วไป' %></span>
+              </td>
+              <td class="text-right price-cell">
+                ฿<%= Number(p.price).toLocaleString() %>
+              </td>
+              <td class="text-center">
+                <span class="stock-badge <%= p.stock <= 5 ? 'low-stock' : '' %>">
+                  <%= p.stock %> ชิ้น
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a href="/admin/products/<%= p._id %>/edit" class="btn-edit">แก้ไข</a>
+                  <form 
+                    method="post" 
+                    action="/admin/products/<%= p._id %>/delete" 
+                    onsubmit="return confirm('ยืนยันการลบสินค้า: <%= p.name %> ?')"
+                    style="margin: 0;"
+                  >
+                    <button type="submit" class="btn-delete">ลบ</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

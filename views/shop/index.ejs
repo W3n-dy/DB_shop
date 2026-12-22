@@ -1,0 +1,117 @@
+<%- include('../partials/header') %>
+
+<section class="shop-header">
+  <h1>🛍️ สินค้าทั้งหมด 🛒</h1>
+
+  <!-- ส่วนค้นหาและตัวกรองหมวดหมู่ตรงกลาง -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="ค้นหาชื่อสินค้า หรือรายละเอียด..." 
+        aria-label="ค้นหาสินค้า"
+      >
+      <button type="button" id="searchBtn" class="btn-search">ค้นหา</button>
+    </div>
+
+    <!-- ปุ่มหมวดหมู่ (สร้างปุ่มอัตโนมัติตามหมวดหมู่สินค้าในฐานข้อมูล) -->
+    <div class="category-pills" id="categoryPills">
+      <button type="button" class="cat-btn active" data-category="all">ทั้งหมด</button>
+      <% 
+        const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+        categories.forEach(cat => { 
+      %>
+        <button type="button" class="cat-btn" data-category="<%= cat %>"><%= cat %></button>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="product-grid" id="productGrid">
+  <% products.forEach(product => { %>
+    <article 
+      class="product-card" 
+      data-name="<%= product.name.toLowerCase() %>" 
+      data-desc="<%= (product.description || '').toLowerCase() %>"
+      data-category="<%= product.category || 'ทั่วไป' %>"
+    >
+      <div class="product-img-wrap">
+        <img 
+          src="<%= product.imageUrl || 'https://placehold.co/400x400?text=No+Image' %>" 
+          onerror="this.src='https://placehold.co/400x400?text=No+Image'"
+          alt="<%= product.name %>" 
+          loading="lazy"
+        >
+      </div>
+      <div class="product-info">
+        <span class="product-category"><%= product.category %></span>
+        <h3 class="product-title"><%= product.name %></h3>
+        <p class="product-desc"><%= product.description %></p>
+        <div class="product-footer">
+          <span class="product-price">฿<%= product.price.toLocaleString() %></span>
+          <div class="card-actions">
+            <a href="/product/<%= product._id %>" class="btn-detail-outline">รายละเอียด</a>
+            <% if (product.stock > 0) { %>
+              <form action="/cart/add/<%= product._id %>" method="post" style="margin:0;">
+                <button type="submit" class="btn-detail">+ ตะกร้า</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<!-- ข้อความแจ้งเตือนเมื่อค้นหาไม่พบ -->
+<p id="emptyMessage" class="empty-message" style="display: none;">
+  ไม่พบสินค้าที่ตรงกับคำค้นหาหรือหมวดหมู่ที่เลือก
+</p>
+
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const catButtons = document.querySelectorAll('.cat-btn');
+  const productCards = document.querySelectorAll('.product-card');
+  const emptyMessage = document.getElementById('emptyMessage');
+
+  let currentCategory = 'all';
+
+  function filterProducts() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    productCards.forEach(card => {
+      const name = card.dataset.name;
+      const desc = card.dataset.desc;
+      const category = card.dataset.category;
+
+      const matchKeyword = name.includes(keyword) || desc.includes(keyword);
+      const matchCategory = currentCategory === 'all' || category === currentCategory;
+
+      if (matchKeyword && matchCategory) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    emptyMessage.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  searchInput.addEventListener('input', filterProducts);
+  searchBtn.addEventListener('click', filterProducts);
+
+  catButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      catButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCategory = btn.dataset.category;
+      filterProducts();
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

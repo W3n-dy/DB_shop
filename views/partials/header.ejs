@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>👉🏽 Khmer Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-container">
+        <a href="/" class="brand"> 🇰🇭 Khmer Shop 🧑🏾‍🔧 </a>
+
+        <!-- ปุ่มแฮมเบอร์เกอร์ (แสดงเฉพาะหน้าจอมือถือ) -->
+        <button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <!-- รายการเมนู -->
+        <nav class="nav-links" id="navLinks">
+          <a href="/">🏬 หน้าร้าน</a>
+          <a href="/cart" class="cart-link">
+            🧺 ตะกร้า
+            <span class="badge"
+              ><%= typeof cartCount !== 'undefined' ? cartCount : 0 %></span
+            >
+          </a>
+          <a href="/admin" class="admin-link">👩🏼‍💼 Admin</a>
+        </nav>
+      </div>
+    </header>
+
+    <script>
+      const menuToggle = document.getElementById("menuToggle");
+      const navLinks = document.getElementById("navLinks");
+
+      menuToggle.addEventListener("click", () => {
+        menuToggle.classList.toggle("active");
+        navLinks.classList.toggle("open");
+      });
+    </script>
+
+    <main class="container main-content"></main>
+  </body>
+</html>

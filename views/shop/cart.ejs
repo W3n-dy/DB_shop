@@ -1,0 +1,104 @@
+<%- include('../partials/header') %>
+
+<div class="cart-container">
+  <div class="cart-header">
+    <h1>🧺 ตะกร้าสินค้า</h1>
+    <a href="/" class="back-link">← เลือกซื้อสินค้าต่อ</a>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="login-error" style="margin-bottom: 20px;">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <% if (!items || items.length === 0) { %>
+    <!-- กรณีไม่มีสินค้าในตะกร้า -->
+    <div class="empty-cart-card">
+      <p class="empty-cart-text">ยังไม่มีสินค้าในตะกร้า</p>
+      <a href="/" class="btn-admin-primary">กลับไปหน้าร้าน</a>
+    </div>
+  <% } else { %>
+    <!-- กรณีมีสินค้าในตะกร้า -->
+    <div class="cart-layout">
+      <!-- รายการสินค้าฝั่งซ้าย -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>สินค้า</th>
+                <th class="text-right">ราคา</th>
+                <th class="text-center">จำนวน</th>
+                <th class="text-right">รวม</th>
+                <th class="text-center">ลบ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% items.forEach(item => { %>
+                <tr>
+                  <td>
+                    <div class="admin-product-cell">
+                      <img 
+                        src="<%= item.product.imageUrl || 'https://placehold.co/80x80?text=No+Img' %>" 
+                        onerror="this.src='https://placehold.co/80x80?text=No+Img'"
+                        alt="<%= item.product.name %>" 
+                        class="admin-thumb"
+                      >
+                      <span class="admin-product-name"><%= item.product.name %></span>
+                    </div>
+                  </td>
+                  <td class="text-right">฿<%= Number(item.product.price).toLocaleString() %></td>
+                  <td class="text-center"><%= item.quantity %></td>
+                  <td class="text-right price-cell">
+                    ฿<%= (item.product.price * item.quantity).toLocaleString() %>
+                  </td>
+                  <td class="text-center">
+                    <form action="/cart/remove/<%= item.product.id %>" method="post" style="margin:0;">
+                      <button type="submit" class="btn-delete">ลบ</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- สรุปยอดและฟอร์มสั่งซื้อฝั่งขวา -->
+      <div class="checkout-card">
+        <h2 class="checkout-title">สรุปคำสั่งซื้อ</h2>
+        <div class="summary-row">
+          <span>ยอดรวมทั้งหมด</span>
+          <span class="summary-total">฿<%= Number(total).toLocaleString() %></span>
+        </div>
+
+        <form action="/checkout" method="post" class="checkout-form">
+          <div class="form-group">
+            <label for="customerName">ชื่อ-นามสกุล ผู้รับ</label>
+            <input 
+              type="text" 
+              id="customerName" 
+              name="customerName" 
+              placeholder="กรอกชื่อผู้รับสินค้า" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="phone">เบอร์โทรศัพท์</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              name="phone" 
+              placeholder="08X-XXX-XXXX" 
+              required
+            >
+          </div>
+          <button type="submit" class="btn-login">ยืนยันการสั่งซื้อ</button>
+        </form>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
