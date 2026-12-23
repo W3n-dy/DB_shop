@@ -1,94 +1,128 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= product && product._id ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า' %></title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f5f5f5; margin: 0; padding: 24px; }
-    .card { max-width: 560px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-    h1 { margin-top: 0; font-size: 1.4rem; }
-    label { display: block; margin: 14px 0 4px; font-weight: 600; }
-    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font: inherit; }
-    textarea { min-height: 90px; resize: vertical; }
-    .row { display: flex; gap: 12px; }
-    .row > div { flex: 1; }
-    .error { background: #fdecea; color: #b71c1c; padding: 10px 12px; border-radius: 8px; }
-    .hint { color: #777; font-size: .85rem; margin-top: 4px; }
-    .preview { margin-top: 10px; max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd; display: none; }
-    .actions { margin-top: 20px; display: flex; gap: 10px; }
-    button, .btn { padding: 10px 18px; border: 0; border-radius: 8px; background: #1976d2; color: #fff; font: inherit; cursor: pointer; text-decoration: none; }
-    .btn.secondary { background: #888; }
-  </style>
-</head>
-<body>
-<% const isEdit = !!(product && product._id); %>
-<div class="card">
-  <h1><%= isEdit ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า' %></h1>
+<%- include('../partials/header') %>
+<% const isEdit = typeof product !== 'undefined' && product && product._id; %>
 
-  <% if (error) { %><p class="error"><%= error %></p><% } %>
+<style>
+  .product-form { max-width: 560px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .product-form h1 { margin-top: 0; font-size: 1.4rem; }
+  .product-form label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  .product-form input, .product-form textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font: inherit; }
+  .product-form textarea { min-height: 90px; resize: vertical; }
+  .product-form .row { display: flex; gap: 12px; }
+  .product-form .row > div { flex: 1; }
+  .product-form .error { background: #fdecea; color: #b71c1c; padding: 10px 12px; border-radius: 8px; }
+  .product-form .hint { color: #777; font-size: .85rem; margin-top: 4px; }
+  .product-form .preview { margin-top: 10px; max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd; display: none; }
+  .product-form .actions { margin-top: 20px; display: flex; gap: 10px; }
+  .product-form .btn-save { padding: 10px 18px; border: 0; border-radius: 8px; background: #3b2f2a; color: #fff; font: inherit; cursor: pointer; }
+  .product-form .btn-cancel { padding: 10px 18px; border-radius: 8px; background: #eee; color: #333; text-decoration: none; }
+</style>
 
-  <form method="POST"
-        action="<%= isEdit ? '/admin/products/' + product._id + '/edit' : '/admin/products' %>"
-        enctype="multipart/form-data">
+<div class="admin-container">
+  <div class="product-form">
+    <h1><%= isEdit ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า' %></h1>
 
-    <label for="name">ชื่อสินค้า</label>
-    <input id="name" name="name" maxlength="100" required value="<%= product?.name || '' %>">
+    <p id="errorBox" class="error" style="display:none"></p>
 
-    <label for="category">หมวดหมู่</label>
-    <input id="category" name="category" placeholder="ทั่วไป" value="<%= product?.category || '' %>">
+    <!-- ฟอร์มนี้ไม่ได้ส่งแบบเดิม แต่ใช้ fetch() เรียก REST API: POST = เพิ่ม, PUT = แก้ไข -->
+    <form id="productForm" novalidate data-id="<%= isEdit ? product._id : '' %>">
 
-    <div class="row">
-      <div>
-        <label for="price">ราคา (บาท)</label>
-        <input id="price" name="price" type="number" min="0" step="any" required value="<%= product?.price ?? '' %>">
+      <label for="name">ชื่อสินค้า</label>
+      <input id="name" name="name" maxlength="100" value="<%= isEdit ? product.name : '' %>">
+
+      <label for="category">หมวดหมู่</label>
+      <input id="category" name="category" placeholder="ทั่วไป" value="<%= isEdit ? product.category : '' %>">
+
+      <div class="row">
+        <div>
+          <label for="price">ราคา (บาท)</label>
+          <input id="price" name="price" type="number" min="0" step="any" value="<%= isEdit ? product.price : '' %>">
+        </div>
+        <div>
+          <label for="stock">จำนวนคงเหลือ</label>
+          <input id="stock" name="stock" type="number" min="0" step="1" value="<%= isEdit ? product.stock : '' %>">
+        </div>
       </div>
-      <div>
-        <label for="stock">จำนวนคงเหลือ</label>
-        <input id="stock" name="stock" type="number" min="0" step="1" required value="<%= product?.stock ?? '' %>">
+
+      <label for="description">รายละเอียด</label>
+      <textarea id="description" name="description" maxlength="500"><%= isEdit ? product.description : '' %></textarea>
+
+      <label for="imageUrl">ลิงก์รูปภาพ</label>
+      <input id="imageUrl" name="imageUrl" type="text" placeholder="https://... หรือ /uploads/ชื่อไฟล์.jpg"
+             value="<%= isEdit ? (product.imageUrl || '') : '' %>">
+      <div class="hint">ล้างช่องนี้ให้ว่างเพื่อลบรูปออกจากสินค้า</div>
+
+      <img id="preview" class="preview" alt="ตัวอย่างรูป" referrerpolicy="no-referrer"
+           <% if (isEdit && product.imageUrl) { %>src="<%= product.imageUrl %>" style="display:block"<% } %>>
+
+      <div class="actions">
+        <button type="submit" class="btn-save">บันทึก</button>
+        <a class="btn-cancel" href="/admin">ยกเลิก</a>
       </div>
-    </div>
-
-    <label for="description">รายละเอียด</label>
-    <textarea id="description" name="description" maxlength="500"><%= product?.description || '' %></textarea>
-
-    <label for="image">อัปโหลดรูปภาพ</label>
-    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-    <div class="hint">JPG, PNG, WEBP, GIF ขนาดไม่เกิน 2MB (ถ้าเลือกไฟล์ จะใช้ไฟล์นี้แทนลิงก์ด้านล่าง)</div>
-
-    <label for="imageUrl">หรือวางลิงก์รูปภาพ</label>
-    <input id="imageUrl" name="imageUrl" type="text" placeholder="https://..." value="<%= product?.imageUrl || '' %>">
-    <div class="hint">ล้างช่องนี้ให้ว่างเพื่อลบรูปออกจากสินค้า</div>
-
-    <img id="preview" class="preview" alt="ตัวอย่างรูป"
-         referrerpolicy="no-referrer"
-         <% if (product?.imageUrl) { %>src="<%= product.imageUrl %>" style="display:block"<% } %>>
-
-    <div class="actions">
-      <button type="submit">บันทึก</button>
-      <a class="btn secondary" href="/admin">ยกเลิก</a>
-    </div>
-  </form>
+    </form>
+  </div>
 </div>
 
 <script>
-  const fileInput = document.getElementById('image');
+  const form = document.getElementById('productForm');
+  const errorBox = document.getElementById('errorBox');
   const urlInput = document.getElementById('imageUrl');
   const preview = document.getElementById('preview');
 
-  function show(src) {
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- ตัวอย่างรูป (DOM) ----------
+  urlInput.addEventListener('input', () => {
+    const src = urlInput.value.trim();
     if (!src) { preview.style.display = 'none'; return; }
     preview.src = src;
     preview.style.display = 'block';
-  }
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files[0];
-    if (f) show(URL.createObjectURL(f));
-  });
-  urlInput.addEventListener('input', () => {
-    if (!fileInput.files.length) show(urlInput.value.trim());
   });
   preview.addEventListener('error', () => { preview.style.display = 'none'; });
+
+  // ---------- ตรวจฟอร์มก่อนส่ง แล้วเรียก API ด้วย fetch ----------
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+
+    const f = form.elements;
+    const priceText = f['price'].value.trim();
+    const stockText = f['stock'].value.trim();
+    const data = {
+      name: f['name'].value.trim(),
+      description: f['description'].value.trim(),
+      category: f['category'].value.trim() || 'ทั่วไป',
+      price: Number(priceText),
+      stock: Number(stockText),
+      imageUrl: f['imageUrl'].value.trim()
+    };
+
+    if (!data.name) return showError('กรุณากรอกชื่อสินค้า');
+    if (priceText === '' || !(data.price >= 0)) return showError('ราคาต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป');
+    if (stockText === '' || !Number.isInteger(data.stock) || data.stock < 0) {
+      return showError('จำนวนคงเหลือต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
+    }
+    if (data.imageUrl && !/^(https?:\/\/|\/uploads\/)/i.test(data.imageUrl)) {
+      return showError('ลิงก์รูปต้องขึ้นต้นด้วย http:// หรือ https://');
+    }
+
+    const id = form.dataset.id;
+    try {
+      const res = await fetch(id ? '/api/products/' + id : '/api/products', {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) window.location.href = '/admin';
+      else showError(out.error || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง');
+    } catch (err) {
+      showError('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+    }
+  });
 </script>
-</body>
-</html>
+
+<%- include('../partials/footer') %>
