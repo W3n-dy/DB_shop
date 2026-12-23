@@ -76,14 +76,13 @@
               <td>
                 <div class="row-actions">
                   <a href="/admin/products/<%= p._id %>/edit" class="btn-edit">แก้ไข</a>
-                  <form 
-                    method="post" 
-                    action="/admin/products/<%= p._id %>/delete" 
-                    onsubmit="return confirm('ยืนยันการลบสินค้า: <%= p.name %> ?')"
-                    style="margin: 0;"
-                  >
-                    <button type="submit" class="btn-delete">ลบ</button>
-                  </form>
+                  <!-- ปุ่มลบ: ไม่ส่งฟอร์มแล้ว แต่เรียก DELETE /api/products/:id ด้วย fetch (ดูสคริปต์ด้านล่าง) -->
+                  <button
+                    type="button"
+                    class="btn-delete"
+                    data-id="<%= p._id %>"
+                    data-name="<%= p.name %>"
+                  >ลบ</button>
                 </div>
               </td>
             </tr>
@@ -93,5 +92,28 @@
     </div>
   </div>
 </div>
+
+<script>
+  // กดปุ่มลบ -> ถามยืนยัน -> เรียก REST API (DELETE) -> โหลดรายการใหม่
+  document.querySelectorAll('.btn-delete').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const name = btn.dataset.name;
+      if (!confirm('ยืนยันการลบสินค้า: ' + name + ' ?')) return;
+
+      try {
+        const res = await fetch('/api/products/' + id, { method: 'DELETE' });
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          const out = await res.json().catch(() => ({}));
+          alert(out.error || 'ลบสินค้าไม่สำเร็จ');
+        }
+      } catch (err) {
+        alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+      }
+    });
+  });
+</script>
 
 <%- include('../partials/footer') %>
